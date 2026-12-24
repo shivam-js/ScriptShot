@@ -1,0 +1,25 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build output
+/.next/
+/out/
+
+# Production
+/build
+
+# Environment variables (NEVER commit FAL_KEY!)
+.env
+.env.local
+.env.*.local
+
+# Debug & OS files
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+
+# Keep .env.example committed
+!.env.example
