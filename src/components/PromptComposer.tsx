@@ -256,7 +256,7 @@ export function PromptComposer({
           placeholder={
             refineRef
               ? "Describe how to edit or refine this shot…"
-              : "Describe an image, edit, or video you want to create…"
+              : "Describe an image or edit you want to create…"
           }
           disabled={disabled}
           className="max-h-40 w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed text-[#f4f5f8] placeholder-[#6c7387] focus:outline-none disabled:opacity-60"

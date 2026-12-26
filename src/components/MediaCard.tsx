@@ -54,6 +54,10 @@ export function MediaCard({ artifact, onRefine, disabled }: MediaCardProps) {
 
   const ext = inferExtension(mime, isVideo ? "mp4" : isImage ? "png" : isAudio ? "mp3" : "bin");
   const downloadName = `scriptshot-${artifact.id.slice(-8)}.${ext}`;
+  const modelLabel =
+    typeof artifact.metadata?.model === "string"
+      ? artifact.metadata.model
+      : null;
 
   return (
     <>
@@ -125,9 +129,11 @@ export function MediaCard({ artifact, onRefine, disabled }: MediaCardProps) {
             <span className="truncate font-medium capitalize text-[#c7ccdb]">
               {mediaType ?? "file"}
             </span>
-            <span className="hidden truncate font-mono text-[10px] text-[#6c7387] sm:inline">
-              {artifact.id.slice(-8)}
-            </span>
+            {modelLabel && (
+              <span className="hidden truncate rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[#b4bbd0] sm:inline">
+                {modelLabel}
+              </span>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">

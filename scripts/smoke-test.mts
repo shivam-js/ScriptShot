@@ -25,8 +25,16 @@ async function main() {
 
   const response = await client.agent.run(
     {
-      input: "Generate a studio product photo of a matte blue ceramic coffee mug on a warm oak table.",
-      fal: { on_ambiguity: "ask" },
+      input:
+        'Generate a studio product photo of a matte blue ceramic coffee mug on a warm oak table. [Use only text-to-image model "fal-ai/flux/schnell". Image-only mode: do not generate video.]',
+      fal: {
+        on_ambiguity: "ask",
+        generation_settings_overrides: {
+          preferredModels: {
+            "text-to-image": "fal-ai/flux/schnell",
+          },
+        },
+      },
     },
     {
       onAccepted(accepted) {

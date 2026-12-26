@@ -106,13 +106,20 @@ export function mapConversationItemsToTurns(
   return turns;
 }
 
+const MODEL_DIRECTIVE_PATTERN =
+  /\s*\[Use only (?:text-to-image|image editing) model "[^"]+"\. Image-only mode: do not generate video\.\]\s*$/i;
+
+function stripInternalDirective(text: string): string {
+  return text.replace(MODEL_DIRECTIVE_PATTERN, "").trim();
+}
+
 function parseInput(input: unknown): {
   text: string;
   attachments: Attachment[];
   refineArtifactId?: string;
 } {
   if (typeof input === "string") {
-    return { text: input, attachments: [] };
+    return { text: stripInternalDirective(input), attachments: [] };
   }
 
   const attachments: Attachment[] = [];
@@ -152,7 +159,7 @@ function parseInput(input: unknown): {
   }
 
   return {
-    text: texts.join("\n").trim(),
+    text: stripInternalDirective(texts.join("\n").trim()),
     attachments,
     refineArtifactId,
   };
