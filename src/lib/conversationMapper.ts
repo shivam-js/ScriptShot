@@ -107,7 +107,7 @@ export function mapConversationItemsToTurns(
 }
 
 const MODEL_DIRECTIVE_PATTERN =
-  /\s*\[Use only (?:text-to-image|image editing) model "[^"]+"\. Image-only mode: do not generate video\.\]\s*$/i;
+  /\s*(?:\[Use only (?:text-to-image|image editing) model "[^"]+"\. Image-only mode: do not generate video\.\]|\(Please edit using [^)]+\.\))\s*$/i;
 
 function stripInternalDirective(text: string): string {
   return text.replace(MODEL_DIRECTIVE_PATTERN, "").trim();
@@ -143,12 +143,17 @@ function parseInput(input: unknown): {
             source: "url",
           });
         } else if (b.type === "input_file" && typeof b.file_url === "string") {
+          const mime = typeof b.mime_type === "string" ? b.mime_type : undefined;
+          const isImageFile = Boolean(
+            mime?.startsWith("image/") ||
+              /\.(png|jpe?g|webp|gif|avif)$/i.test(b.file_url)
+          );
           attachments.push({
             id: crypto.randomUUID(),
-            kind: "file",
+            kind: isImageFile ? "image" : "file",
             url: b.file_url,
-            mimeType: typeof b.mime_type === "string" ? b.mime_type : undefined,
-            fileName: guessFileName(b.file_url, "Reference file"),
+            mimeType: mime,
+            fileName: guessFileName(b.file_url, isImageFile ? "Reference image" : "Reference file"),
             source: "url",
           });
         } else if (b.type === "fal.input_artifact" && typeof b.artifact_id === "string") {

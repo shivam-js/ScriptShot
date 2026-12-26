@@ -101,24 +101,26 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Keep user prompt intact while clearly steering image-only V1 and the pinned model.
-  const modelConstraintNote =
+  // Pass the user's prompt cleanly without bracketed override directives
+  // (fal's content screen flags bracketed "do not..." instructions as prompt injection).
+  // Text-to-image models are pinned natively via generation_settings_overrides.preferredModels.
+  const finalPrompt =
     selectedModel.task === "image-to-image"
-      ? `[Use only image editing model "${selectedModel.id}". Image-only mode: do not generate video.]`
-      : `[Use only text-to-image model "${selectedModel.id}". Image-only mode: do not generate video.]`;
+      ? trimmedInput
+        ? `${trimmedInput} (Please edit using ${selectedModel.label}.)`
+        : `Please edit this image using ${selectedModel.label}.`
+      : trimmedInput;
 
-  const scopedPrompt = trimmedInput
-    ? `${trimmedInput}\n\n${modelConstraintNote}`
-    : modelConstraintNote;
-
-  content.push({
-    type: "input_text",
-    text: scopedPrompt,
-  });
+  if (finalPrompt) {
+    content.push({
+      type: "input_text",
+      text: finalPrompt,
+    });
+  }
 
   const requestInput = hasRichInput
     ? ([{ role: "user", content }] as [{ role: "user"; content: AgentInputContent[] }])
-    : scopedPrompt;
+    : finalPrompt;
 
   return createNdjsonStream(async (emit) => {
     const stream = client.agent.stream(

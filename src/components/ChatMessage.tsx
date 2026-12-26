@@ -94,7 +94,19 @@ export function ChatMessage({
   }
 
   const snap = turn.snapshot;
-  const outputText = snap?.output_text?.trim() ?? "";
+  const messageTexts = (snap?.output ?? [])
+    .filter((item) => item.type === "message")
+    .map((msg) =>
+      msg.content
+        .filter((block) => block.type === "output_text" && block.text.trim())
+        .map((block) => (block as { text: string }).text.trim())
+        .join("\n")
+    )
+    .filter(Boolean);
+  const outputText =
+    messageTexts.length > 1
+      ? messageTexts.join("\n\n")
+      : snap?.output_text?.trim() ?? "";
   const artifacts = snap?.artifacts ?? [];
   const pendingInputs = snap?.pending_inputs ?? [];
   const isWaitingForInput =
