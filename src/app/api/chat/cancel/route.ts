@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { isRequestAuthorized } from "@/lib/auth";
 import { getFalClient, serializeSnapshot } from "@/lib/fal";
 import type { CancelRequestBody } from "@/lib/types";
 
@@ -11,6 +12,13 @@ export const dynamic = "force-dynamic";
  * Aborting fetch or closing a stream alone does NOT stop execution on fal servers.
  */
 export async function POST(req: NextRequest) {
+  if (!isRequestAuthorized(req)) {
+    return Response.json(
+      { error: "Unauthorized. Please sign in first." },
+      { status: 401 }
+    );
+  }
+
   let body: CancelRequestBody;
   try {
     body = (await req.json()) as CancelRequestBody;

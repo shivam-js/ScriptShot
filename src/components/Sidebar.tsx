@@ -1,16 +1,19 @@
 "use client";
 
-import { MessageSquare, Plus, Sparkles, Trash2, X } from "lucide-react";
+import { LogOut, MessageSquare, Plus, Sparkles, Trash2, X } from "lucide-react";
 import type { SavedConversation } from "@/lib/types";
 
 interface SidebarProps {
   conversations: SavedConversation[];
   activeConversationId: string | null;
   open: boolean;
+  authRequired?: boolean;
+  username?: string | null;
   onCloseMobile: () => void;
   onNewChat: () => void;
   onSelectConversation: (id: string) => void;
   onDeleteConversation: (id: string) => void;
+  onSignOut?: () => void;
 }
 
 /**
@@ -20,10 +23,13 @@ export function Sidebar({
   conversations,
   activeConversationId,
   open,
+  authRequired,
+  username,
   onCloseMobile,
   onNewChat,
   onSelectConversation,
   onDeleteConversation,
+  onSignOut,
 }: SidebarProps) {
   return (
     <>
@@ -136,9 +142,27 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Footer note */}
-        <div className="border-t border-white/[0.06] px-4 py-3 text-[11px] text-[#5e6578]">
-          Keys stay server-side. History saved locally.
+        {/* Footer note & optional sign out */}
+        <div className="border-t border-white/[0.06] px-3 py-3">
+          {authRequired && onSignOut ? (
+            <div className="flex items-center justify-between gap-2">
+              <span className="truncate text-[11px] text-[#7c8499]">
+                {username || "Signed in"}
+              </span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-[11px] font-medium text-[#b8bfd1] transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+              >
+                <LogOut className="h-3 w-3" />
+                Sign out
+              </button>
+            </div>
+          ) : (
+            <p className="px-1 text-[11px] text-[#5e6578]">
+              Keys stay server-side. History saved locally.
+            </p>
+          )}
         </div>
       </aside>
     </>

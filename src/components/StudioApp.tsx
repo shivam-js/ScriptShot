@@ -4,13 +4,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   Coins,
-  Film,
   Loader2,
   Menu,
+  Palette,
   Sparkles,
   Wand2,
 } from "lucide-react";
 import { mapConversationItemsToTurns } from "@/lib/conversationMapper";
+import {
+  DEFAULT_EDIT_MODEL_ID,
+  DEFAULT_GENERATE_MODEL_ID,
+  getAllowedModel,
+} from "@/lib/models";
 import {
   loadConversations,
   makeConversationTitle,
@@ -30,6 +35,7 @@ import {
   type StreamEvent,
 } from "@/lib/types";
 import { ChatMessage } from "./ChatMessage";
+import { LoginScreen } from "./LoginScreen";
 import { PromptComposer } from "./PromptComposer";
 import { Sidebar } from "./Sidebar";
 
@@ -41,10 +47,10 @@ const STARTER_PROMPTS = [
       "Generate a crisp studio product photo of a matte blue ceramic coffee mug on a warm oak table with soft morning light.",
   },
   {
-    icon: Film,
-    label: "Short video",
+    icon: Palette,
+    label: "Editorial portrait",
     prompt:
-      "Create a cinematic 5-second video of raindrops hitting a neon-lit Tokyo cafe window at night with gentle camera motion.",
+      "Create a clean editorial studio portrait of a minimalist espresso machine with dramatic rim lighting on charcoal stone.",
   },
   {
     icon: Wand2,
@@ -55,6 +61,14 @@ const STARTER_PROMPTS = [
 ];
 
 export function StudioApp() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
+  const [username, setUsername] = useState<string | null>(null);
+
+  const [selectedModelId, setSelectedModelId] = useState<string>(
+    DEFAULT_GENERATE_MODEL_ID
+  );
   const [conversations, setConversations] = useState<SavedConversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -75,6 +89,19 @@ export function StudioApp() {
 
   useEffect(() => {
     setConversations(loadConversations());
+    fetch("/api/auth/session")
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean; authRequired?: boolean; username?: string | null }) => {
+        setAuthRequired(Boolean(data.authRequired));
+        setAuthenticated(Boolean(data.authenticated));
+        setUsername(data.username ?? null);
+      })
+      .catch(() => {
+        setAuthenticated(true);
+      })
+      .finally(() => {
+        setAuthChecked(true);
+      });
   }, []);
 
   const lastTurn = turns[turns.length - 1];
@@ -235,9 +262,16 @@ export function StudioApp() {
             input: text,
             attachments: usedAttachments,
             refineArtifactId: usedRefine?.artifactId,
+            modelId: selectedModelId,
           }),
           signal: controller.signal,
         });
+
+        if (res.status === 401) {
+          setAuthenticated(false);
+          setAuthRequired(true);
+          return;
+        }
 
         await consumeNdjsonStream(
           res,
@@ -308,6 +342,7 @@ export function StudioApp() {
       prompt,
       refineRef,
       refreshCostSummary,
+      selectedModelId,
     ]
   );
 
@@ -481,7 +516,30 @@ export function StudioApp() {
 
   const handleRefine = useCallback((ref: RefineRef) => {
     setRefineRef(ref);
+    setSelectedModelId((current) =>
+      getAllowedModel(current)?.task === "image-to-image"
+        ? current
+        : DEFAULT_EDIT_MODEL_ID
+    );
   }, []);
+
+  const handleAddAttachment = useCallback((att: Attachment) => {
+    setAttachments((prev) => [...prev, att]);
+    if (att.kind === "image") {
+      setSelectedModelId((current) =>
+        getAllowedModel(current)?.task === "image-to-image"
+          ? current
+          : DEFAULT_EDIT_MODEL_ID
+      );
+    }
+  }, []);
+
+  const handleSignOut = useCallback(async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setAuthenticated(false);
+    setUsername(null);
+    handleNewChat();
+  }, [handleNewChat]);
 
   const handleRetry = useCallback(
     (turn: ChatTurn) => {
@@ -495,16 +553,38 @@ export function StudioApp() {
     [isStreaming, sendPrompt]
   );
 
+  if (!authChecked) {
+    return (
+      <div className="flex h-dvh w-screen items-center justify-center bg-[#090a0e]">
+        <Loader2 className="h-5 w-5 animate-spin text-[#a78bfa]" />
+      </div>
+    );
+  }
+
+  if (authRequired && !authenticated) {
+    return (
+      <LoginScreen
+        onSuccess={(user) => {
+          setUsername(user);
+          setAuthenticated(true);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex h-dvh w-screen overflow-hidden bg-[#090a0e]">
       <Sidebar
         conversations={conversations}
         activeConversationId={activeConversationId}
         open={sidebarOpen}
+        authRequired={authRequired}
+        username={username}
         onCloseMobile={() => setSidebarOpen(false)}
         onNewChat={handleNewChat}
         onSelectConversation={handleSelectConversation}
         onDeleteConversation={handleDeleteConversation}
+        onSignOut={handleSignOut}
       />
 
       {/* Main studio pane */}
@@ -569,7 +649,7 @@ export function StudioApp() {
                   What are we shooting today?
                 </h2>
                 <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#8f97ad]">
-                  Describe an image, edit, or video. Attach a reference, answer quick
+                  Describe an image or edit. Attach a reference, answer quick
                   clarifying questions, and watch your assets stream live.
                 </p>
 
@@ -624,8 +704,10 @@ export function StudioApp() {
           <PromptComposer
             value={prompt}
             onChange={setPrompt}
+            selectedModelId={selectedModelId}
+            onModelChange={setSelectedModelId}
             attachments={attachments}
-            onAddAttachment={(att) => setAttachments((prev) => [...prev, att])}
+            onAddAttachment={handleAddAttachment}
             onRemoveAttachment={(id) =>
               setAttachments((prev) => prev.filter((a) => a.id !== id))
             }

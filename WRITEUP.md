@@ -21,7 +21,9 @@ Creative generation tools often force first-time users to juggle model pickers, 
 I intentionally scoped V1 to a lean, end-to-end working studio with zero database/auth overhead:
 
 - **Snapshot-based streaming chat thread** — immediate feedback using `agent.stream()` over NDJSON.
-- **Media cards (Image + Video) with Download & "Refine this"** — makes generated assets immediately usable and iterable via `fal.input_artifact`.
+- **Strict 6-model allowlist (image-only V1):** Enforced server-side in `src/lib/models.ts` and `POST /api/chat` (`fal-ai/flux/schnell`, `fal-ai/flux/dev`, `google/nano-banana-2.1`, `openai/gpt-image-2`, `google/nano-banana-2.1/edit`, `openai/gpt-image-2/edit`). Video generation is intentionally deferred to V2.
+- **Zero-database login gate (`LoginScreen` + HMAC cookie):** Protects the live link and every `/api/*` route using `DEMO_USERNAME` / `DEMO_PASSWORD` with constant-time `crypto.timingSafeEqual` verification and an `HttpOnly`, `SameSite=Lax` signed cookie — keeping `FAL_KEY` credits safe without adding Postgres or auth SaaS overhead.
+- **Media cards (Image) with Lightbox, Download & "Refine this"** — makes generated assets immediately usable and iterable via `fal.input_artifact`, automatically switching the composer to an authorized edit model.
 - **Live progress card + explicit Cancel** — shows the active operation/activity label and calls `agent.responses.cancel()` so cancelling actually stops billed server work.
 - **Inline questions & approvals (`pending_inputs`)** — renders both `clarification` (option chips + optional text) and `approval` (Approve/Reject) requests without leaving the chat flow.
 - **Reference attachments (local upload + URL)** — `/api/upload` uploads local media through `fal.storage.upload` server-side so `FAL_KEY` never leaves the server.

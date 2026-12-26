@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { isAgentStopped } from "@fal-ai/client";
+import { isRequestAuthorized } from "@/lib/auth";
 import { createNdjsonStream, getFalClient, serializeSnapshot } from "@/lib/fal";
 import type { AnswerRequestBody } from "@/lib/types";
 
@@ -12,6 +13,13 @@ export const dynamic = "force-dynamic";
  * then streams resumed snapshots for the same response until it stops again.
  */
 export async function POST(req: NextRequest) {
+  if (!isRequestAuthorized(req)) {
+    return Response.json(
+      { error: "Unauthorized. Please sign in first." },
+      { status: 401 }
+    );
+  }
+
   let body: AnswerRequestBody;
   try {
     body = (await req.json()) as AnswerRequestBody;

@@ -108,6 +108,8 @@ export interface ChatRequestBody {
   input: string;
   attachments?: Attachment[];
   refineArtifactId?: string;
+  /** Must be one of the 6 authorized model IDs in src/lib/models.ts */
+  modelId?: string;
 }
 
 export interface AnswerRequestBody {

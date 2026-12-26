@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { isRequestAuthorized } from "@/lib/auth";
 import { getFalClient } from "@/lib/fal";
 
 export const runtime = "nodejs";
@@ -14,6 +15,13 @@ const ALLOWED_EXACT_MIMES = new Set(["application/pdf", "text/plain"]);
  * strictly on the server so FAL_KEY is never exposed to the browser.
  */
 export async function POST(req: NextRequest) {
+  if (!isRequestAuthorized(req)) {
+    return Response.json(
+      { error: "Unauthorized. Please sign in first." },
+      { status: 401 }
+    );
+  }
+
   let client: ReturnType<typeof getFalClient>;
   try {
     client = getFalClient();

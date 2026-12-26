@@ -10,11 +10,14 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { ALLOWED_MODELS } from "@/lib/models";
 import type { Attachment, RefineRef } from "@/lib/types";
 
 interface PromptComposerProps {
   value: string;
   onChange: (next: string) => void;
+  selectedModelId: string;
+  onModelChange: (modelId: string) => void;
   attachments: Attachment[];
   onAddAttachment: (att: Attachment) => void;
   onRemoveAttachment: (id: string) => void;
@@ -28,12 +31,15 @@ interface PromptComposerProps {
  * Bottom prompt bar with:
  * - Auto-growing textarea (Enter to send, Shift+Enter for newline)
  * - Local file upload via POST /api/upload -> fal storage (keeps FAL_KEY private)
- * - Paste external image/video URL popover
+ * - Paste external image/file URL popover
+ * - Authorized 6-model selector (4 text-to-image + 2 image editing models)
  * - Active "Refining artifact" badge when clicking "Refine this" on a MediaCard
  */
 export function PromptComposer({
   value,
   onChange,
+  selectedModelId,
+  onModelChange,
   attachments,
   onAddAttachment,
   onRemoveAttachment,
@@ -257,12 +263,12 @@ export function PromptComposer({
         />
 
         {/* Toolbar row */}
-        <div className="flex items-center justify-between px-3 pb-2.5 pt-1">
-          <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-1">
+          <div className="flex flex-wrap items-center gap-1">
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*,audio/*,application/pdf,text/plain"
+              accept="image/*,application/pdf,text/plain"
               onChange={handleFileChange}
               className="hidden"
             />
@@ -272,7 +278,7 @@ export function PromptComposer({
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading || disabled}
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#9ea6bb] transition hover:bg-white/[0.06] hover:text-[#eef0f6] disabled:opacity-50"
-              title="Upload a local image, video, audio, or document"
+              title="Upload a reference image"
             >
               {isUploading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#a78bfa]" />
@@ -287,11 +293,37 @@ export function PromptComposer({
               onClick={() => setUrlPopoverOpen((open) => !open)}
               disabled={disabled}
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#9ea6bb] transition hover:bg-white/[0.06] hover:text-[#eef0f6] disabled:opacity-50"
-              title="Attach an external image or video URL"
+              title="Attach an external image URL"
             >
               <Link2 className="h-3.5 w-3.5" />
               <span>URL</span>
             </button>
+
+            {/* Authorized 6-model selector */}
+            <label className="ml-1 inline-flex items-center">
+              <span className="sr-only">Select image model</span>
+              <select
+                value={selectedModelId}
+                onChange={(e) => onModelChange(e.target.value)}
+                disabled={disabled}
+                className="rounded-lg border border-white/10 bg-[#191d2b] px-2 py-1 text-[11px] font-medium text-[#d4d9e6] transition hover:border-white/20 focus:border-[#7c5cff] focus:outline-none disabled:opacity-50"
+              >
+                <optgroup label="Text to Image" className="bg-[#12151f] text-[#8d95aa]">
+                  {ALLOWED_MODELS.filter((m) => m.task === "text-to-image").map((m) => (
+                    <option key={m.id} value={m.id} className="bg-[#12151f] text-[#f4f5f8]">
+                      {m.shortLabel}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Image Editing" className="bg-[#12151f] text-[#8d95aa]">
+                  {ALLOWED_MODELS.filter((m) => m.task === "image-to-image").map((m) => (
+                    <option key={m.id} value={m.id} className="bg-[#12151f] text-[#f4f5f8]">
+                      {m.shortLabel}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
           </div>
 
           <button

@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "ScriptShot — AI Creative Studio",
   description:
-    "Describe what you want, answer clarifying questions, watch live progress, and generate or edit images and videos in one chat thread.",
+    "Describe an image, answer clarifying questions, watch live progress, and generate or edit images in one chat thread.",
 };
 
 export default function RootLayout({

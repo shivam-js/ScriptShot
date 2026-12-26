@@ -4,24 +4,27 @@ A ChatGPT-style AI creative agent web app built on the **fal Agent SDK (alpha)**
 
 ---
 
-## Version 1 — Shipped
+## Version 1 — Shipped (Image-Only Studio)
 
 1. **Streaming chat thread** — streams NDJSON snapshots from `agent.stream()` and replaces UI state cleanly on each snapshot (never appends `output_text`).
-2. **Rich media & progress cards** — images open in a lightbox with **Download** and **Refine this** (`fal.input_artifact`); videos render inline in `<video controls>` with **Download**; active runs show a live progress card with an explicit **Cancel** button (`agent.responses.cancel()`).
-3. **Human-in-the-loop questions & approvals** — renders `response.pending_inputs` inline (single/multi-select clarifications with optional free text, and Approve/Reject prompts) and resumes the same response via `agent.responses.answer()`.
-4. **Reference attachments** — upload local images, videos, audio, PDFs, or text files through `/api/upload` (`fal.storage.upload`, keeping `FAL_KEY` private) or attach an external `http(s)` URL.
-5. **Lightweight conversation history** — collapsible sidebar to start a new session, list past chats, and reopen them (`localStorage` + `agent.conversations.items.list()`).
-6. **First-time UX & graceful failure handling** — starter prompt chips, explicit error cards (`failed`, `incomplete`, transport errors), one-click **Retry**, and partial artifacts kept visible even when a run fails.
-7. **Session cost badge** — displays billed media generation cost in USD via `agent.conversations.generationSummary(conversationId)`.
+2. **Authorized 6-model selector (server-enforced allowlist)** — users can switch between the 4 text-to-image models and 2 image-editing models (auto-switching to edit when attaching an image or clicking **Refine this**):
+   - Text-to-image: `fal-ai/flux/schnell` (default), `fal-ai/flux/dev`, `google/nano-banana-2.1`, `openai/gpt-image-2`
+   - Image editing: `google/nano-banana-2.1/edit`, `openai/gpt-image-2/edit`
+3. **Protected live-link login gate** — HMAC-signed HTTP-only session cookie protecting the UI and every `/api/*` route using `DEMO_USERNAME` / `DEMO_PASSWORD` (no database needed).
+4. **Rich media & progress cards** — images open in a lightbox with **Download** and **Refine this** (`fal.input_artifact`); active runs show a live progress card with an explicit **Cancel** button (`agent.responses.cancel()`).
+5. **Human-in-the-loop questions & approvals** — renders `response.pending_inputs` inline (single/multi-select clarifications with optional free text, and Approve/Reject prompts) and resumes the same response via `agent.responses.answer()`.
+6. **Reference attachments** — upload local reference images through `/api/upload` (`fal.storage.upload`, keeping `FAL_KEY` private) or attach an external `http(s)` image URL.
+7. **Lightweight conversation history** — collapsible sidebar to start a new session, list past chats, and reopen them (`localStorage` + `agent.conversations.items.list()`).
+8. **First-time UX, graceful failures & cost badge** — starter prompt chips, actionable error recovery hints, one-click **Retry**, partial artifacts kept on failure, and billed USD cost via `agent.conversations.generationSummary(conversationId)`.
 
 ## Version 2 — Planned (Priority Order)
 
-1. **Model selection controls** — give power users control over quality, speed, and cost per task (`models.list` + `generation_settings_overrides`).
+1. **Video generation UX** — add video models and inline playback controls once video-enabled keys are available.
 2. **Saved skills (one-click recipes)** — let repeat creators reuse brand/style workflows without re-prompting every time (`agent.skills`).
 3. **OpenUI dynamic forms** — replace basic text/button prompts with richer structured inputs for complex creative briefs.
-4. **User login + server database (Postgres)** — sync conversations, media libraries, and usage limits across devices with per-user isolation.
+4. **User accounts + Postgres database** — sync conversations, media libraries, and per-user quotas across devices.
 5. **Audio & 3D generation UX** — add dedicated audio waveforms/players and interactive 3D viewers.
-6. **Rate limiting & spend caps for public demos** — protect the host's API credits on a publicly shared live URL.
+6. **Per-user rate limiting & spend caps** — enforce strict per-session quotas on public deployments.
 
 ---
 
@@ -32,9 +35,12 @@ A ChatGPT-style AI creative agent web app built on the **fal Agent SDK (alpha)**
 
 ## Environment Variables
 
-| Variable  | Required | Where | Description |
-| --------- | -------- | ----- | ----------- |
-| `FAL_KEY` | Yes      | Server only (`.env.local` / Vercel env) | fal API key with the **AGENT** permission preset. Never exposed to the browser. |
+| Variable         | Required | Where | Description |
+| ---------------- | -------- | ----- | ----------- |
+| `FAL_KEY`        | Yes      | Server only (`.env.local` / Vercel env) | fal API key. Never exposed to the browser. |
+| `DEMO_USERNAME`  | Recommended (required for live links) | Server only | Login ID for accessing the hosted studio and protected `/api/*` routes. |
+| `DEMO_PASSWORD`  | Recommended (required for live links) | Server only | Password for accessing the hosted studio and protected `/api/*` routes. |
+| `SESSION_SECRET` | Optional | Server only | Secret string used to HMAC-sign session cookies (defaults to a derived server-side hash if omitted). |
 
 ## Local Setup
 

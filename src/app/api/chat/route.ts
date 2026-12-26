@@ -1,6 +1,13 @@
 import { NextRequest } from "next/server";
 import type { AgentInputContent } from "@fal-ai/client";
+import { isRequestAuthorized } from "@/lib/auth";
 import { createNdjsonStream, getFalClient, serializeSnapshot } from "@/lib/fal";
+import {
+  DEFAULT_EDIT_MODEL_ID,
+  DEFAULT_GENERATE_MODEL_ID,
+  getAllowedModel,
+  isAllowedModelId,
+} from "@/lib/models";
 import type { ChatRequestBody } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -8,10 +15,18 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST /api/chat
- * Starts a fal Agent run and streams complete response snapshots as NDJSON.
+ * Starts a fal Agent run restricted strictly to the 6 authorized image models,
+ * streaming complete response snapshots as NDJSON.
  * IMPORTANT: Each snapshot REPLACES the previous UI state — never append output_text.
  */
 export async function POST(req: NextRequest) {
+  if (!isRequestAuthorized(req)) {
+    return Response.json(
+      { error: "Unauthorized. Please sign in first." },
+      { status: 401 }
+    );
+  }
+
   let body: ChatRequestBody;
   try {
     body = (await req.json()) as ChatRequestBody;
@@ -25,10 +40,28 @@ export async function POST(req: NextRequest) {
 
   if (!trimmedInput && attachments.length === 0 && !refineArtifactId) {
     return Response.json(
-      { error: "Please enter a prompt or attach a reference file." },
+      { error: "Please enter a prompt or attach a reference image." },
       { status: 400 }
     );
   }
+
+  const hasImageInput =
+    Boolean(refineArtifactId) || attachments.some((a) => a.kind === "image");
+
+  // Enforce strict 6-model allowlist on the server.
+  const requestedModelId = body.modelId?.trim();
+  if (requestedModelId && !isAllowedModelId(requestedModelId)) {
+    return Response.json(
+      { error: `Model "${requestedModelId}" is not allowed in ScriptShot V1.` },
+      { status: 400 }
+    );
+  }
+
+  const selectedModel =
+    getAllowedModel(requestedModelId) ??
+    getAllowedModel(
+      hasImageInput ? DEFAULT_EDIT_MODEL_ID : DEFAULT_GENERATE_MODEL_ID
+    )!;
 
   let client: ReturnType<typeof getFalClient>;
   try {
@@ -68,23 +101,42 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (trimmedInput) {
-    content.push({
-      type: "input_text",
-      text: trimmedInput,
-    });
-  }
+  // Keep user prompt intact while clearly steering image-only V1 and the pinned model.
+  const modelConstraintNote =
+    selectedModel.task === "image-to-image"
+      ? `[Use only image editing model "${selectedModel.id}". Image-only mode: do not generate video.]`
+      : `[Use only text-to-image model "${selectedModel.id}". Image-only mode: do not generate video.]`;
+
+  const scopedPrompt = trimmedInput
+    ? `${trimmedInput}\n\n${modelConstraintNote}`
+    : modelConstraintNote;
+
+  content.push({
+    type: "input_text",
+    text: scopedPrompt,
+  });
 
   const requestInput = hasRichInput
     ? ([{ role: "user", content }] as [{ role: "user"; content: AgentInputContent[] }])
-    : trimmedInput;
+    : scopedPrompt;
 
   return createNdjsonStream(async (emit) => {
     const stream = client.agent.stream(
       {
         input: requestInput,
         ...(body.conversationId ? { conversation: body.conversationId } : {}),
-        fal: { on_ambiguity: "ask" },
+        fal: {
+          on_ambiguity: "ask",
+          ...(selectedModel.task === "text-to-image"
+            ? {
+                generation_settings_overrides: {
+                  preferredModels: {
+                    "text-to-image": selectedModel.id,
+                  },
+                },
+              }
+            : {}),
+        },
       },
       {
         // Note: aborting this signal stops local stream observation only.
