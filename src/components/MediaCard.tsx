@@ -61,18 +61,18 @@ export function MediaCard({ artifact, onRefine, disabled }: MediaCardProps) {
 
   return (
     <>
-      <div className="group overflow-hidden rounded-2xl border border-white/10 bg-[#12151d] transition hover:border-white/20">
+      <div className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition hover:border-[var(--border-strong)]">
         {isImage && (
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
-            className="relative block w-full overflow-hidden bg-black/40 text-left focus:outline-none focus:ring-2 focus:ring-[#7c5cff]"
+            className="relative block w-full overflow-hidden bg-[var(--bg-elevated)] text-left focus:outline-none focus:ring-2 focus:ring-[#7c5cff]"
             aria-label="Inspect generated image full screen"
           >
             <img
               src={primaryFile.url}
               alt="Generated visual asset"
-              className="max-h-[420px] w-full object-contain bg-[#0b0d12] transition duration-300 group-hover:scale-[1.01]"
+              className="max-h-[420px] w-full object-contain bg-[var(--bg-elevated)] transition duration-300 group-hover:scale-[1.01]"
             />
             <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/90 opacity-0 backdrop-blur transition group-hover:opacity-100">
               <Maximize2 className="h-3 w-3" />
@@ -117,20 +117,20 @@ export function MediaCard({ artifact, onRefine, disabled }: MediaCardProps) {
         )}
 
         {/* Footer actions */}
-        <div className="flex items-center justify-between gap-2 border-t border-white/[0.07] bg-[#11131a] px-3 py-2.5">
-          <div className="flex min-w-0 items-center gap-2 text-xs text-[#8d95aa]">
+        <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5">
+          <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-muted)]">
             {isVideo ? (
-              <Film className="h-3.5 w-3.5 shrink-0 text-[#a78bfa]" />
+              <Film className="h-3.5 w-3.5 shrink-0 text-[#7c5cff]" />
             ) : isAudio ? (
-              <Music2 className="h-3.5 w-3.5 shrink-0 text-[#a78bfa]" />
+              <Music2 className="h-3.5 w-3.5 shrink-0 text-[#7c5cff]" />
             ) : (
-              <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[#a78bfa]" />
+              <ImageIcon className="h-3.5 w-3.5 shrink-0 text-[#7c5cff]" />
             )}
-            <span className="truncate font-medium capitalize text-[#c7ccdb]">
+            <span className="truncate font-medium capitalize text-[var(--text-secondary)]">
               {mediaType ?? "file"}
             </span>
             {modelLabel && (
-              <span className="hidden truncate rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-[#b4bbd0] sm:inline">
+              <span className="hidden truncate rounded-md border border-[var(--border-subtle)] bg-[var(--bg-pill)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)] sm:inline">
                 {modelLabel}
               </span>
             )}
@@ -142,7 +142,7 @@ export function MediaCard({ artifact, onRefine, disabled }: MediaCardProps) {
                 type="button"
                 onClick={handleRefine}
                 disabled={disabled}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#7c5cff]/40 bg-[#7c5cff]/15 px-2.5 py-1.5 text-xs font-medium text-[#d4c8ff] transition hover:border-[#7c5cff]/70 hover:bg-[#7c5cff]/25 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#7c5cff]/40 bg-[#7c5cff]/12 px-2.5 py-1.5 text-xs font-medium text-[#6c47ff] dark:text-[#d4c8ff] transition hover:border-[#7c5cff]/70 hover:bg-[#7c5cff]/22 disabled:cursor-not-allowed disabled:opacity-50"
                 title="Reuse this artifact as input in your next prompt"
               >
                 <Sparkles className="h-3 w-3" />
@@ -155,7 +155,7 @@ export function MediaCard({ artifact, onRefine, disabled }: MediaCardProps) {
               download={downloadName}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#d4d8e3] transition hover:border-white/20 hover:bg-white/[0.09]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-pill)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
             >
               <Download className="h-3 w-3" />
               Download

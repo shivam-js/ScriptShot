@@ -1,16 +1,51 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Default: Dark Creative Studio theme */
 :root {
   --bg-canvas: #090a0e;
+  --bg-sidebar: #0c0e14;
   --bg-surface: #11131a;
   --bg-elevated: #171a24;
+  --bg-input: #0b0d13;
+  --bg-user-bubble: #1b1f2b;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-pill: rgba(255, 255, 255, 0.04);
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
   --text-primary: #f4f5f8;
-  --text-secondary: #a1a7b8;
-  --text-muted: #6c7387;
+  --text-secondary: #c7ccdb;
+  --text-muted: #8d95aa;
+  --text-faint: #636a7e;
   --accent: #7c5cff;
   --accent-hover: #6c47ff;
+  --scrollbar-thumb: rgba(255, 255, 255, 0.14);
+  --scrollbar-thumb-hover: rgba(255, 255, 255, 0.25);
+  color-scheme: dark;
+}
+
+/* Crisp Light Studio theme */
+html.light {
+  --bg-canvas: #f5f6fa;
+  --bg-sidebar: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f0f2f7;
+  --bg-input: #ffffff;
+  --bg-user-bubble: #ebe9ff;
+  --bg-hover: rgba(17, 19, 26, 0.06);
+  --bg-pill: rgba(17, 19, 26, 0.04);
+  --border-subtle: rgba(17, 19, 26, 0.1);
+  --border-strong: rgba(17, 19, 26, 0.18);
+  --text-primary: #11131a;
+  --text-secondary: #323746;
+  --text-muted: #5d6478;
+  --text-faint: #7c8499;
+  --accent: #6c47ff;
+  --accent-hover: #5b35f0;
+  --scrollbar-thumb: rgba(17, 19, 26, 0.18);
+  --scrollbar-thumb-hover: rgba(17, 19, 26, 0.3);
+  color-scheme: light;
 }
 
 html,
@@ -19,6 +54,7 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 /* Crisp studio scrollbars */
@@ -32,12 +68,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--scrollbar-thumb-hover);
 }
 
 @keyframes shimmer {

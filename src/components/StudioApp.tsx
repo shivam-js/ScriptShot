@@ -6,8 +6,11 @@ import {
   Coins,
   Loader2,
   Menu,
+  Moon,
   Palette,
+  PanelLeftOpen,
   Sparkles,
+  Sun,
   Wand2,
 } from "lucide-react";
 import { mapConversationItemsToTurns } from "@/lib/conversationMapper";
@@ -76,6 +79,8 @@ export function StudioApp() {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [refineRef, setRefineRef] = useState<RefineRef | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   const [isStreaming, setIsStreaming] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
@@ -89,6 +94,13 @@ export function StudioApp() {
 
   useEffect(() => {
     setConversations(loadConversations());
+    const savedTheme =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("scriptshot_theme")
+        : null;
+    if (savedTheme === "light" || savedTheme === "dark") {
+      setTheme(savedTheme);
+    }
     fetch("/api/auth/session")
       .then((res) => res.json())
       .then((data: { authenticated?: boolean; authRequired?: boolean; username?: string | null }) => {
@@ -102,6 +114,26 @@ export function StudioApp() {
       .finally(() => {
         setAuthChecked(true);
       });
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "light") {
+      root.classList.remove("dark");
+      root.classList.add("light");
+    } else {
+      root.classList.remove("light");
+      root.classList.add("dark");
+    }
+    try {
+      window.localStorage.setItem("scriptshot_theme", theme);
+    } catch {
+      // Ignore storage quota errors in private browsing mode.
+    }
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
   }, []);
 
   const lastTurn = turns[turns.length - 1];
@@ -555,8 +587,8 @@ export function StudioApp() {
 
   if (!authChecked) {
     return (
-      <div className="flex h-dvh w-screen items-center justify-center bg-[#090a0e]">
-        <Loader2 className="h-5 w-5 animate-spin text-[#a78bfa]" />
+      <div className="flex h-dvh w-screen items-center justify-center bg-[var(--bg-canvas)]">
+        <Loader2 className="h-5 w-5 animate-spin text-[#7c5cff]" />
       </div>
     );
   }
@@ -564,6 +596,8 @@ export function StudioApp() {
   if (authRequired && !authenticated) {
     return (
       <LoginScreen
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onSuccess={(user) => {
           setUsername(user);
           setAuthenticated(true);
@@ -573,14 +607,16 @@ export function StudioApp() {
   }
 
   return (
-    <div className="flex h-dvh w-screen overflow-hidden bg-[#090a0e]">
+    <div className="flex h-dvh w-screen overflow-hidden bg-[var(--bg-canvas)] transition-colors">
       <Sidebar
         conversations={conversations}
         activeConversationId={activeConversationId}
         open={sidebarOpen}
+        desktopOpen={desktopSidebarOpen}
         authRequired={authRequired}
         username={username}
         onCloseMobile={() => setSidebarOpen(false)}
+        onToggleDesktop={() => setDesktopSidebarOpen((prev) => !prev)}
         onNewChat={handleNewChat}
         onSelectConversation={handleSelectConversation}
         onDeleteConversation={handleDeleteConversation}
@@ -590,18 +626,33 @@ export function StudioApp() {
       {/* Main studio pane */}
       <main className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/[0.07] bg-[#090a0e]/80 px-4 backdrop-blur">
-          <div className="flex min-w-0 items-center gap-3">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 px-4 backdrop-blur">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {/* Mobile drawer open button */}
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-1.5 text-[#a1a7b8] hover:bg-white/[0.06] hover:text-white md:hidden"
+              className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] md:hidden"
               aria-label="Open sessions sidebar"
+              title="Open sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
 
-            <h1 className="truncate text-sm font-semibold text-[#eef0f6]">
+            {/* Desktop reopen button (shown only when sidebar is collapsed) */}
+            {!desktopSidebarOpen && (
+              <button
+                type="button"
+                onClick={() => setDesktopSidebarOpen(true)}
+                className="hidden rounded-lg p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] md:inline-flex"
+                aria-label="Open sidebar"
+                title="Open sidebar"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            )}
+
+            <h1 className="truncate text-sm font-semibold text-[var(--text-primary)]">
               {activeConversationId
                 ? conversations.find((c) => c.id === activeConversationId)?.title ??
                   "Active session"
@@ -612,13 +663,27 @@ export function StudioApp() {
           <div className="flex items-center gap-2">
             {costSummary && costSummary.totalCount > 0 && (
               <div
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#131621] px-3 py-1 text-xs font-medium text-[#cbd1e1]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]"
                 title={`${costSummary.totalCount} billed media item(s) in this session`}
               >
-                <Coins className="h-3.5 w-3.5 text-amber-400" />
+                <Coins className="h-3.5 w-3.5 text-amber-500" />
                 <span>{formatNanoUsd(costSummary.totalCostNanoUsd)}</span>
               </div>
             )}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              title={theme === "dark" ? "Light mode" : "Dark mode"}
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
           </div>
         </header>
 
@@ -645,10 +710,10 @@ export function StudioApp() {
                   <Sparkles className="h-7 w-7" />
                 </div>
 
-                <h2 className="text-2xl font-semibold tracking-tight text-[#f4f5f8] sm:text-3xl">
+                <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                   What are we shooting today?
                 </h2>
-                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#8f97ad]">
+                <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[var(--text-muted)]">
                   Describe an image or edit. Attach a reference, answer quick
                   clarifying questions, and watch your assets stream live.
                 </p>
@@ -661,15 +726,15 @@ export function StudioApp() {
                         key={item.label}
                         type="button"
                         onClick={() => void sendPrompt({ input: item.prompt })}
-                        className="group rounded-2xl border border-white/[0.09] bg-[#11131b] p-4 transition hover:border-[#7c5cff]/45 hover:bg-[#161926]"
+                        className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 transition hover:border-[#7c5cff]/50 hover:bg-[var(--bg-elevated)]"
                       >
-                        <div className="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/[0.05] text-[#a78bfa] transition group-hover:bg-[#7c5cff]/20">
+                        <div className="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-pill)] text-[#7c5cff] transition group-hover:bg-[#7c5cff]/18">
                           <Icon className="h-4 w-4" />
                         </div>
-                        <p className="text-xs font-semibold text-[#eef0f6]">
+                        <p className="text-xs font-semibold text-[var(--text-primary)]">
                           {item.label}
                         </p>
-                        <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[#858da3]">
+                        <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
                           {item.prompt}
                         </p>
                       </button>
@@ -700,7 +765,7 @@ export function StudioApp() {
         </div>
 
         {/* Sticky composer footer */}
-        <footer className="shrink-0 border-t border-white/[0.06] bg-[#090a0e]/90 px-4 py-3.5 backdrop-blur">
+        <footer className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 px-4 py-3.5 backdrop-blur">
           <PromptComposer
             value={prompt}
             onChange={setPrompt}

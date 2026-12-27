@@ -80,13 +80,13 @@ export function ChatMessage({
           )}
 
           {turn.text && (
-            <div className="rounded-2xl rounded-tr-sm border border-white/10 bg-[#1b1f2b] px-4 py-3 text-sm leading-relaxed text-[#f4f5f8] whitespace-pre-wrap">
+            <div className="rounded-2xl rounded-tr-sm border border-[var(--border-subtle)] bg-[var(--bg-user-bubble)] px-4 py-3 text-sm leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap">
               {turn.text}
             </div>
           )}
         </div>
 
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#171a24] text-[#b4bbd0]">
+        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]">
           <User className="h-3.5 w-3.5" />
         </div>
       </div>
@@ -143,7 +143,7 @@ export function ChatMessage({
       <div className="min-w-0 flex-1 space-y-3">
         {/* Assistant message text (complete snapshot replacement) */}
         {outputText && (
-          <div className="text-sm leading-relaxed text-[#e6e9f2] whitespace-pre-wrap">
+          <div className="text-sm leading-relaxed text-[var(--text-primary)] whitespace-pre-wrap">
             {outputText}
           </div>
         )}
@@ -212,29 +212,29 @@ export function ChatMessage({
 
         {/* Graceful error card with retry button & partial artifact note */}
         {isFailed && !turn.isStreaming && (
-          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.07] p-3.5 text-sm text-rose-100">
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/[0.08] p-3.5 text-sm text-rose-800 dark:text-rose-100">
             <div className="flex items-start gap-2.5">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-500 dark:text-rose-400" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium text-rose-200">
+                  <p className="font-medium text-rose-900 dark:text-rose-200">
                     {artifacts.length > 0
                       ? "Run finished with an error (partial results kept above)"
                       : "Couldn't complete this run"}
                   </p>
                   {errorCode && (
-                    <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
+                    <span className="rounded-md bg-rose-500/15 px-1.5 py-0.5 font-mono text-[10px] text-rose-700 dark:text-rose-300">
                       {errorCode}
                     </span>
                   )}
                 </div>
                 {errorMessage && (
-                  <p className="mt-1 text-xs leading-relaxed text-rose-200/80">
+                  <p className="mt-1 text-xs leading-relaxed text-rose-800/85 dark:text-rose-200/80">
                     {errorMessage}
                   </p>
                 )}
                 {getHelpfulErrorHint(errorMessage) && (
-                  <p className="mt-1.5 rounded-lg border border-rose-400/20 bg-black/25 px-2.5 py-1.5 text-[11px] leading-relaxed text-rose-100/90">
+                  <p className="mt-1.5 rounded-lg border border-rose-500/20 bg-rose-500/[0.06] dark:bg-black/25 px-2.5 py-1.5 text-[11px] leading-relaxed text-rose-900/90 dark:text-rose-100/90">
                     {getHelpfulErrorHint(errorMessage)}
                   </p>
                 )}
@@ -243,7 +243,7 @@ export function ChatMessage({
                     type="button"
                     onClick={() => onRetry(turn)}
                     disabled={isBusy}
-                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 bg-rose-500/15 px-3 py-1.5 text-xs font-medium text-rose-100 transition hover:bg-rose-500/25 disabled:opacity-50"
+                    className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/12 px-3 py-1.5 text-xs font-medium text-rose-800 dark:text-rose-100 transition hover:bg-rose-500/22 disabled:opacity-50"
                   >
                     <RotateCcw className="h-3 w-3" />
                     Retry prompt

@@ -140,8 +140,8 @@ export function PromptComposer({
     <div className="relative mx-auto w-full max-w-3xl">
       {/* Inline URL attach popover */}
       {urlPopoverOpen && (
-        <div className="mb-2 flex items-center gap-2 rounded-2xl border border-white/12 bg-[#141722] p-2 shadow-xl">
-          <Link2 className="ml-1.5 h-4 w-4 shrink-0 text-[#8d95aa]" />
+        <div className="mb-2 flex items-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-2 shadow-xl">
+          <Link2 className="ml-1.5 h-4 w-4 shrink-0 text-[var(--text-muted)]" />
           <input
             type="url"
             value={urlDraft}
@@ -155,19 +155,19 @@ export function PromptComposer({
             }}
             placeholder="Paste an https:// image or video URL…"
             autoFocus
-            className="flex-1 bg-transparent text-sm text-[#f4f5f8] placeholder-[#6c7387] focus:outline-none"
+            className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none"
           />
           <button
             type="button"
             onClick={handleAddUrl}
-            className="rounded-lg bg-[#7c5cff] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#6c47ff]"
+            className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
           >
             Attach
           </button>
           <button
             type="button"
             onClick={() => setUrlPopoverOpen(false)}
-            className="rounded-lg p-1.5 text-[#8d95aa] hover:bg-white/[0.06] hover:text-white"
+            className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
             aria-label="Close URL input"
           >
             <X className="h-3.5 w-3.5" />
@@ -188,12 +188,12 @@ export function PromptComposer({
         </div>
       )}
 
-      <div className="rounded-2xl border border-white/12 bg-[#12151f] shadow-lg shadow-black/30 transition focus-within:border-[#7c5cff]/60 focus-within:ring-1 focus-within:ring-[#7c5cff]/30">
+      <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] shadow-lg shadow-black/10 transition focus-within:border-[#7c5cff]/60 focus-within:ring-1 focus-within:ring-[#7c5cff]/30">
         {/* Active attachment & refine chips */}
         {(refineRef || attachments.length > 0) && (
-          <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.07] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] px-3.5 py-2.5">
             {refineRef && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-[#7c5cff]/40 bg-[#7c5cff]/15 px-2.5 py-1 text-xs text-[#e0d6ff]">
+              <div className="inline-flex items-center gap-2 rounded-xl border border-[#7c5cff]/40 bg-[#7c5cff]/12 px-2.5 py-1 text-xs text-[#5b35f0] dark:text-[#e0d6ff]">
                 {refineRef.previewUrl ? (
                   <img
                     src={refineRef.previewUrl}
@@ -201,13 +201,13 @@ export function PromptComposer({
                     className="h-5 w-5 rounded object-cover"
                   />
                 ) : (
-                  <Sparkles className="h-3.5 w-3.5 text-[#b5a2ff]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#7c5cff]" />
                 )}
                 <span>Refining {refineRef.artifactId.slice(-8)}</span>
                 <button
                   type="button"
                   onClick={onClearRefine}
-                  className="rounded p-0.5 text-[#cbbcff] hover:bg-white/10 hover:text-white"
+                  className="rounded p-0.5 hover:bg-[var(--bg-hover)]"
                   aria-label="Remove refinement reference"
                 >
                   <X className="h-3 w-3" />
@@ -218,7 +218,7 @@ export function PromptComposer({
             {attachments.map((att) => (
               <div
                 key={att.id}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-[#d7dce8]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-pill)] px-2.5 py-1 text-xs text-[var(--text-secondary)]"
               >
                 {att.kind === "image" ? (
                   <img
@@ -227,13 +227,13 @@ export function PromptComposer({
                     className="h-5 w-5 rounded object-cover"
                   />
                 ) : (
-                  <FileText className="h-3.5 w-3.5 text-[#a78bfa]" />
+                  <FileText className="h-3.5 w-3.5 text-[#7c5cff]" />
                 )}
                 <span className="max-w-[140px] truncate">{att.fileName}</span>
                 <button
                   type="button"
                   onClick={() => onRemoveAttachment(att.id)}
-                  className="rounded p-0.5 text-[#8d95aa] hover:bg-white/10 hover:text-white"
+                  className="rounded p-0.5 text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                   aria-label={`Remove ${att.fileName}`}
                 >
                   <X className="h-3 w-3" />
@@ -259,7 +259,7 @@ export function PromptComposer({
               : "Describe an image or edit you want to create…"
           }
           disabled={disabled}
-          className="max-h-40 w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed text-[#f4f5f8] placeholder-[#6c7387] focus:outline-none disabled:opacity-60"
+          className="max-h-40 w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm leading-relaxed text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:outline-none disabled:opacity-60"
         />
 
         {/* Toolbar row */}
@@ -277,11 +277,11 @@ export function PromptComposer({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading || disabled}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#9ea6bb] transition hover:bg-white/[0.06] hover:text-[#eef0f6] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
               title="Upload a reference image"
             >
               {isUploading ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#a78bfa]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#7c5cff]" />
               ) : (
                 <Paperclip className="h-3.5 w-3.5" />
               )}
@@ -292,7 +292,7 @@ export function PromptComposer({
               type="button"
               onClick={() => setUrlPopoverOpen((open) => !open)}
               disabled={disabled}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#9ea6bb] transition hover:bg-white/[0.06] hover:text-[#eef0f6] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--text-muted)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:opacity-50"
               title="Attach an external image URL"
             >
               <Link2 className="h-3.5 w-3.5" />
@@ -306,18 +306,18 @@ export function PromptComposer({
                 value={selectedModelId}
                 onChange={(e) => onModelChange(e.target.value)}
                 disabled={disabled}
-                className="rounded-lg border border-white/10 bg-[#191d2b] px-2 py-1 text-[11px] font-medium text-[#d4d9e6] transition hover:border-white/20 focus:border-[#7c5cff] focus:outline-none disabled:opacity-50"
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] focus:border-[#7c5cff] focus:outline-none disabled:opacity-50"
               >
-                <optgroup label="Text to Image" className="bg-[#12151f] text-[#8d95aa]">
+                <optgroup label="Text to Image" className="bg-[var(--bg-surface)] text-[var(--text-muted)]">
                   {ALLOWED_MODELS.filter((m) => m.task === "text-to-image").map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[#12151f] text-[#f4f5f8]">
+                    <option key={m.id} value={m.id} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
                       {m.shortLabel}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Image Editing" className="bg-[#12151f] text-[#8d95aa]">
+                <optgroup label="Image Editing" className="bg-[var(--bg-surface)] text-[var(--text-muted)]">
                   {ALLOWED_MODELS.filter((m) => m.task === "image-to-image").map((m) => (
-                    <option key={m.id} value={m.id} className="bg-[#12151f] text-[#f4f5f8]">
+                    <option key={m.id} value={m.id} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
                       {m.shortLabel}
                     </option>
                   ))}
@@ -330,7 +330,7 @@ export function PromptComposer({
             type="button"
             onClick={onSubmit}
             disabled={!canSend}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#7c5cff] text-white transition hover:bg-[#6c47ff] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/30"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent)] text-white transition hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed disabled:bg-[var(--bg-hover)] disabled:text-[var(--text-faint)]"
             aria-label="Send prompt"
           >
             <ArrowUp className="h-4 w-4" />
@@ -338,7 +338,7 @@ export function PromptComposer({
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[11px] text-[#636a7e]">
+      <p className="mt-2 text-center text-[11px] text-[var(--text-faint)]">
         Powered by the fal Agent SDK (alpha). Enter to send · Shift+Enter for new line.
       </p>
     </div>

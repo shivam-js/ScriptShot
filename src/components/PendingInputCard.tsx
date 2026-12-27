@@ -135,14 +135,14 @@ export function PendingInputCard({
   return (
     <div className="rounded-2xl border border-[#7c5cff]/35 bg-[#7c5cff]/[0.07] p-4">
       <div className="flex items-start gap-2.5">
-        <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#a78bfa]" />
+        <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#7c5cff]" />
         <div className="min-w-0 flex-1 space-y-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#b5a2ff]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#6c47ff] dark:text-[#b5a2ff]">
               Quick clarification
             </p>
             {request.prompt && (
-              <p className="mt-1 text-sm text-[#eef0f6]">{request.prompt}</p>
+              <p className="mt-1 text-sm text-[var(--text-primary)]">{request.prompt}</p>
             )}
           </div>
 
@@ -150,7 +150,7 @@ export function PendingInputCard({
             const chosen = selected[q.id] ?? [];
             return (
               <div key={q.id} className="space-y-2">
-                <p className="text-sm font-medium text-[#e4e7f0]">{q.text}</p>
+                <p className="text-sm font-medium text-[var(--text-primary)]">{q.text}</p>
 
                 {q.options.length > 0 && (
                   <div className="flex flex-wrap gap-2">
@@ -163,13 +163,13 @@ export function PendingInputCard({
                           onClick={() => toggleOption(q.id, opt.id, q.multiple)}
                           className={`rounded-xl border px-3 py-1.5 text-left text-xs transition ${
                             active
-                              ? "border-[#7c5cff] bg-[#7c5cff]/25 text-white"
-                              : "border-white/12 bg-white/[0.04] text-[#cdd2df] hover:border-white/25 hover:bg-white/[0.08]"
+                              ? "border-[#7c5cff] bg-[#7c5cff]/20 text-[var(--text-primary)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
                           }`}
                         >
                           <span className="font-medium">{opt.label}</span>
                           {opt.description && (
-                            <span className="block text-[11px] text-[#98a0b5]">
+                            <span className="block text-[11px] text-[var(--text-muted)]">
                               {opt.description}
                             </span>
                           )}
@@ -191,7 +191,7 @@ export function PendingInputCard({
                         ? "Or type a custom answer…"
                         : "Type your answer…"
                     }
-                    className="w-full rounded-xl border border-white/12 bg-[#0c0e14] px-3 py-2 text-sm text-[#f4f5f8] placeholder-[#6c7387] focus:border-[#7c5cff] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:border-[#7c5cff] focus:outline-none"
                   />
                 )}
               </div>

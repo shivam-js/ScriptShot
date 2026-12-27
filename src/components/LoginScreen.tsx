@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Lock, Sparkles } from "lucide-react";
+import { Loader2, Lock, Moon, Sparkles, Sun } from "lucide-react";
 
 interface LoginScreenProps {
   onSuccess: (username: string) => void;
+  theme?: "dark" | "light";
+  onToggleTheme?: () => void;
 }
 
 /**
- * Dark-studio Login ID & Password gate for hosted ScriptShot deployments.
+ * Login ID & Password gate for hosted ScriptShot deployments.
  * Protects server-side FAL_KEY credits from unauthorized public access.
  */
-export function LoginScreen({ onSuccess }: LoginScreenProps) {
+export function LoginScreen({ onSuccess, theme = "dark", onToggleTheme }: LoginScreenProps) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -44,16 +46,28 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
   };
 
   return (
-    <div className="flex min-h-dvh w-screen items-center justify-center bg-[#090a0e] px-4">
-      <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#11131b] p-7 shadow-2xl shadow-black/50">
+    <div className="relative flex min-h-dvh w-screen items-center justify-center bg-[var(--bg-canvas)] px-4 transition-colors">
+      {onToggleTheme && (
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          title={theme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+      )}
+
+      <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-7 shadow-2xl shadow-black/15">
         <div className="flex flex-col items-center text-center">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7c5cff] to-[#4f46e5] text-white shadow-lg shadow-[#7c5cff]/25">
             <Sparkles className="h-6 w-6" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight text-[#f4f5f8]">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
             ScriptShot Studio
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#8d95aa]">
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
             Sign in with your reviewer credentials to access the AI image studio.
           </p>
         </div>
@@ -62,7 +76,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
           <div className="space-y-1.5">
             <label
               htmlFor="login-username"
-              className="block text-xs font-medium text-[#c7ccdb]"
+              className="block text-xs font-medium text-[var(--text-secondary)]"
             >
               Login ID
             </label>
@@ -74,14 +88,14 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
               autoComplete="username"
               placeholder="Enter login ID"
               required
-              className="w-full rounded-xl border border-white/12 bg-[#0b0d13] px-3.5 py-2.5 text-sm text-[#f4f5f8] placeholder-[#5e6578] focus:border-[#7c5cff] focus:outline-none focus:ring-1 focus:ring-[#7c5cff]/40"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:border-[#7c5cff] focus:outline-none focus:ring-1 focus:ring-[#7c5cff]/40"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="login-password"
-              className="block text-xs font-medium text-[#c7ccdb]"
+              className="block text-xs font-medium text-[var(--text-secondary)]"
             >
               Password
             </label>
@@ -93,12 +107,12 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
               autoComplete="current-password"
               placeholder="Enter password"
               required
-              className="w-full rounded-xl border border-white/12 bg-[#0b0d13] px-3.5 py-2.5 text-sm text-[#f4f5f8] placeholder-[#5e6578] focus:border-[#7c5cff] focus:outline-none focus:ring-1 focus:ring-[#7c5cff]/40"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-input)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-faint)] focus:border-[#7c5cff] focus:outline-none focus:ring-1 focus:ring-[#7c5cff]/40"
             />
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+            <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-200">
               {error}
             </div>
           )}
@@ -106,7 +120,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7c5cff] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#6c47ff] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
             {isSubmitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -117,7 +131,7 @@ export function LoginScreen({ onSuccess }: LoginScreenProps) {
           </button>
         </form>
 
-        <p className="mt-5 text-center text-[11px] text-[#5f677b]">
+        <p className="mt-5 text-center text-[11px] text-[var(--text-faint)]">
           API keys stay strictly server-side.
         </p>
       </div>
